@@ -61,6 +61,7 @@ fn doctor_exits_zero_with_host_info() {
     assert!(out.status.success());
     let so = stdout(&out);
     assert!(so.contains("host:"));
+    assert!(so.contains("config:"));
     assert!(so.contains("status:"));
     assert!(stderr(&out).is_empty());
 }
@@ -108,6 +109,7 @@ fn json_doctor_is_machine_readable() {
     assert_eq!(v["ok"], true);
     assert!(v["data"]["host_os"].is_string());
     assert!(v["data"]["host_arch"].is_string());
+    assert!(v["data"]["config_files"].is_array());
 }
 
 #[test]

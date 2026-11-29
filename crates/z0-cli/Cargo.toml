@@ -11,6 +11,7 @@ path = "src/main.rs"
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
+z0-config = { path = "../z0-config" }
 z0-core = { path = "../z0-core" }
 
 [dev-dependencies]

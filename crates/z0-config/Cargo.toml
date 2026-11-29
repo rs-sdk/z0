@@ -1,0 +1,18 @@
+[package]
+name = "z0-config"
+description = "Layered z0.toml configuration discovery, loading, and schema validation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+toml = "1.2.3"
+z0-core = { path = "../z0-core" }
+
+[dev-dependencies]
+tempfile = "3"

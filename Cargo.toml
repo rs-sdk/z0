@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
     "crates/z0-core",
+    "crates/z0-config",
     "crates/z0-cli",
 ]
 default-members = ["crates/z0-cli"]

@@ -60,6 +60,8 @@ pub enum Payload {
         host_arch: String,
         /// Implementation status summary.
         status: String,
+        /// Discovered `z0.toml` config layers, lowest to highest precedence.
+        config_files: Vec<String>,
     },
 }
 
@@ -196,13 +198,22 @@ pub fn dispatch(command: &Command) -> Payload {
         Command::Version => Payload::Version {
             version: z0_core::VERSION.to_owned(),
         },
-        Command::Doctor => Payload::Doctor {
-            version: z0_core::VERSION.to_owned(),
-            host_os: std::env::consts::OS.to_owned(),
-            host_arch: std::env::consts::ARCH.to_owned(),
-            status: "scaffold only; runtime/package/build subsystems are not implemented"
-                .to_owned(),
-        },
+        Command::Doctor => {
+            let cwd = std::env::current_dir().unwrap_or_else(|_| ".".into());
+            let config_files =
+                z0_config::discover(&cwd, z0_config::default_global_path().as_deref())
+                    .into_iter()
+                    .map(|layer| layer.path.display().to_string())
+                    .collect();
+            Payload::Doctor {
+                version: z0_core::VERSION.to_owned(),
+                host_os: std::env::consts::OS.to_owned(),
+                host_arch: std::env::consts::ARCH.to_owned(),
+                status: "scaffold only; runtime/package/build subsystems are not implemented"
+                    .to_owned(),
+                config_files,
+            }
+        }
     }
 }
 
@@ -216,7 +227,17 @@ pub fn human_text(payload: &Payload) -> String {
             host_os,
             host_arch,
             status,
-        } => format!("z0 {version}\nhost: {host_os}-{host_arch}\nstatus: {status}\n"),
+            config_files,
+        } => {
+            let config = if config_files.is_empty() {
+                "none".to_owned()
+            } else {
+                config_files.join(", ")
+            };
+            format!(
+                "z0 {version}\nhost: {host_os}-{host_arch}\nconfig: {config}\nstatus: {status}\n"
+            )
+        }
     }
 }
 
@@ -228,7 +249,7 @@ pub fn help_text(topic: Option<&str>) -> String {
             "z0 version\n\nPrint the z0 version and exit.\n\nUSAGE:\n    z0 version\n\nALIASES:\n    z0 --version, z0 -V\n".to_owned()
         }
         Some("doctor") => {
-            "z0 doctor\n\nPrint z0 version and host platform information.\n\nUSAGE:\n    z0 doctor\n".to_owned()
+            "z0 doctor\n\nPrint z0 version, host platform information, and discovered z0.toml config layers.\n\nUSAGE:\n    z0 doctor\n".to_owned()
         }
         Some(other) => general_help().replace(
             "AVAILABLE COMMANDS:",

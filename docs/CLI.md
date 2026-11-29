@@ -123,7 +123,7 @@ Failure envelope:
 |---|---|
 | `help` | `help` (string) |
 | `version` | `version` (string) |
-| `doctor` | `version`, `host_os`, `host_arch`, `status` (strings) |
+| `doctor` | `version`, `host_os`, `host_arch`, `status`, `config_files` (array of strings) |
 
 ## 7. Error behavior and diagnostics
 
