@@ -397,8 +397,10 @@ mod tests {
             .map(|p| {
                 p.strip_prefix(canonicalize(root))
                     .unwrap()
-                    .display()
-                    .to_string()
+                    .components()
+                    .map(|c| c.as_os_str().to_string_lossy().into_owned())
+                    .collect::<Vec<_>>()
+                    .join("/")
             })
             .collect();
         assert_eq!(
