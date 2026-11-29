@@ -1,0 +1,16 @@
+[package]
+name = "z0-cache"
+description = "Content-addressed blob storage for z0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+base64 = "0.23"
+sha2 = "0.10"
+tempfile = "3"
+z0-core = { path = "../z0-core" }

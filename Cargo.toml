@@ -7,6 +7,7 @@ members = [
     "crates/z0-compat",
     "crates/z0-bench",
     "crates/z0-net",
+    "crates/z0-cache",
     "crates/z0-cli",
 ]
 default-members = ["crates/z0-cli"]

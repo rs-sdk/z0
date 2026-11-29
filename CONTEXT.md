@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-29
 Project: `z0`
-Status: Phase 0 complete (Z0-001–Z0-009); P1 in progress — Z0-010 done, Z0-011+ pending
+Status: Phase 0 complete (Z0-001–Z0-009); P1 in progress — Z0-010, Z0-011 done; Z0-012+ pending
 
 ## 1. What z0 is
 
@@ -10,7 +10,7 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 
 ## 2. Current repository state
 
-- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — v1 schema per ADR-0004), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-compat` (compat fixture harness — fixtures report `unsupported` until runtimes exist), `z0-bench` (benchmark harness — cold/warm modes, repetitions, correctness checks, JSON results per `docs/BENCH.md`), `z0-net` (registry HTTP transport — reqwest+rustls, retry/backoff, proxy, credential-safe errors per `docs/NET.md`), `z0-cli`.
+- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — v1 schema per ADR-0004), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-compat` (compat fixture harness — fixtures report `unsupported` until runtimes exist), `z0-bench` (benchmark harness — cold/warm modes, repetitions, correctness checks, JSON results per `docs/BENCH.md`), `z0-net` (registry HTTP transport — reqwest+rustls, retry/backoff, proxy, credential-safe errors per `docs/NET.md`), `z0-cache` (content-addressed blob store — sha256/384/512 digests incl. SRI form, verified atomic writes per `docs/CACHE.md`), `z0-cli`.
 - CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, structured diagnostics/tracing via `z0_core::diagnostics` (human + JSON rendering, secrets redacted via `z0_core::redact`). `doctor` reports discovered config layers and project/workspace discovery (`project_root`, `workspace_members`, `project_error`).
 - Architecture/product documentation and ADRs are present.
 - Agent instructions, skills, agents, and prompts are present.
