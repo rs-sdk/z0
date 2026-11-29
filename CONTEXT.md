@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-29
 Project: `z0`
-Status: repository scaffold / Phase 0 not yet completed
+Status: repository scaffold / Phase 0 in progress (Z0-001 complete)
 
 ## 1. What z0 is
 
@@ -11,7 +11,7 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 ## 2. Current repository state
 
 - Initial Cargo workspace: `crates/z0-core` and `crates/z0-cli`.
-- Minimal CLI: `help`, `version`, and `doctor` only.
+- CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, and best-effort secret redaction via `z0_core::redact`.
 - Architecture/product documentation and ADRs are present.
 - Agent instructions, skills, agents, and prompts are present.
 - CI baseline is configured for formatting, clippy, tests, and build.

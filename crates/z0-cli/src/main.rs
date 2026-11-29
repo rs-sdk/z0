@@ -1,58 +1,64 @@
+mod cli;
+
+use std::io::Write;
 use std::process::ExitCode;
 
+use z0_core::error::AppError;
+use z0_core::output;
+use z0_core::redact::redact_secrets;
+
 fn main() -> ExitCode {
-    match run(std::env::args().skip(1)) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(message) => {
-            eprintln!("error: {message}");
-            ExitCode::from(2)
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    // `--json` is honored even when parsing fails, so error envelopes stay
+    // machine-readable. It is only recognized as a whole-token flag.
+    let json_requested = args.iter().any(|a| a == "--json");
+
+    match run(&args) {
+        Ok(payload) => {
+            if json_requested {
+                match output::success_json(&payload) {
+                    Ok(json) => println!("{json}"),
+                    Err(err) => return internal_error(&err.to_string()),
+                }
+            } else {
+                print!("{}", cli::human_text(&payload));
+            }
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            report_error(&err, json_requested);
+            ExitCode::from(err.exit_code())
         }
     }
 }
 
-fn run(mut args: impl Iterator<Item = String>) -> Result<(), String> {
-    let Some(command) = args.next() else {
-        print_help();
-        return Ok(());
-    };
+fn run(args: &[String]) -> Result<cli::Payload, AppError> {
+    let parsed = cli::parse(args)?;
+    Ok(cli::dispatch(&parsed.command))
+}
 
-    match command.as_str() {
-        "help" | "--help" | "-h" => print_help(),
-        "version" | "--version" | "-V" => {
-            println!("z0 {}", z0_core::VERSION);
+fn report_error(err: &AppError, json: bool) {
+    // Diagnostics always go to stderr so stdout stays machine-readable.
+    let message = redact_secrets(&err.message);
+    eprintln!("z0: error: {message}");
+    if let Some(hint) = &err.hint {
+        eprintln!("hint: {}", redact_secrets(hint));
+    }
+    if json {
+        match output::failure_json(err) {
+            Ok(json) => println!("{json}"),
+            Err(ser_err) => {
+                let _ = writeln!(
+                    std::io::stderr(),
+                    "z0: internal error: failed to serialize error envelope: {ser_err}"
+                );
+            }
         }
-        "doctor" => print_doctor(),
-        unknown => return Err(format!("unknown command '{unknown}'. Run 'z0 --help' for usage.")),
     }
-
-    Ok(())
 }
 
-fn print_help() {
-    println!(
-        "z0 {}\n\nOne Rust-powered toolchain for JavaScript, TypeScript, JSX, and Python.\n\nUSAGE:\n    z0 <COMMAND>\n\nAVAILABLE COMMANDS:\n    help       Show this help\n    version    Show version information\n    doctor     Show basic host and build information\n\nPlanned commands are documented in PRODUCT.md; they are not implemented yet.",
-        z0_core::VERSION
-    );
-}
-
-fn print_doctor() {
-    println!("z0 {}", z0_core::VERSION);
-    println!("host: {}-{}", std::env::consts::OS, std::env::consts::ARCH);
-    println!("status: scaffold only; runtime/package/build subsystems are not implemented");
-}
-
-#[cfg(test)]
-mod tests {
-    use super::run;
-
-    #[test]
-    fn help_is_a_successful_command() {
-        assert!(run(["help".to_owned()].into_iter()).is_ok());
-    }
-
-    #[test]
-    fn unknown_command_is_rejected() {
-        let error = run(["made-up".to_owned()].into_iter()).unwrap_err();
-        assert!(error.contains("unknown command"));
-    }
+fn internal_error(message: &str) -> ExitCode {
+    let err = AppError::new(z0_core::error::ErrorCode::InternalError, message);
+    report_error(&err, true);
+    ExitCode::from(err.exit_code())
 }

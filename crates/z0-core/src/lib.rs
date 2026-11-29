@@ -2,6 +2,10 @@
 //!
 //! Keep this crate independent from CLI presentation and language-engine internals.
 
+pub mod error;
+pub mod output;
+pub mod redact;
+
 /// Product version compiled into the workspace.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

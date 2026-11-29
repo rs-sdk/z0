@@ -32,6 +32,10 @@ cargo run -p z0-cli -- doctor
 
 The initial CLI intentionally exposes only `help`, `version`, and `doctor`. Product commands will be implemented incrementally; do not treat planned commands as available functionality.
 
+The CLI contract — command naming, global flags, exit codes, and the
+versioned JSON output format (`z0 --json …`) — is specified in
+[`docs/CLI.md`](docs/CLI.md).
+
 ## Repository map
 
 ```text
@@ -62,6 +66,13 @@ TODO.md                 Ordered, acceptance-driven backlog
 7. Code and tests — actual behavior always overrides aspirational documentation; update docs when behavior changes.
 
 When documents conflict, do not silently pick one. Identify the conflict, propose an ADR or edit, and keep the source-of-truth documents consistent.
+
+## Commands
+
+Implemented today: `z0 help [command]`, `z0 version`, `z0 doctor`, plus the
+global flags `--help`/`-h`, `--version`/`-V`, and `--json`. See
+[`docs/CLI.md`](docs/CLI.md) for the full contract, including exit codes and
+the machine-readable output schema.
 
 ## Core commands (planned)
 
