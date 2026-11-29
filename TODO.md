@@ -25,7 +25,7 @@ A task is complete only when its acceptance criteria are met and evidence is rec
   - Acceptance: cold/warm modes, repetitions, correctness verification, and JSON result output are documented and smoke-tested.
 - [x] **Z0-008** Establish CI for stable Rust and declared MSRV.
   - Acceptance: fmt, clippy, tests, and builds run on Linux; add macOS/Windows jobs when runners/dependencies are ready.
-  - Evidence: `.github/workflows/ci.yml` now runs fmt/clippy/test/build on `ubuntu-latest` (stable), `macos-latest`, and `windows-latest`, plus an MSRV job on `1.85.0` running test+build (fmt/clippy stay on stable — rustfmt drift). MSRV verified locally before enabling: `cargo test --workspace` with rustc/cargo 1.85.0 — all 62 tests pass on macOS x86_64. Windows job is new and unverified locally; all deps (serde, serde_json, toml, tempfile) are cross-platform and the only platform-gated test is `#[cfg(unix)]`.
+  - Evidence: `.github/workflows/ci.yml` now runs fmt/clippy/test/build on `ubuntu-latest` (stable), `macos-latest`, and `windows-latest`, plus an MSRV job on `1.85.0` running test+build (fmt/clippy stay on stable — rustfmt drift). MSRV verified locally before enabling: `cargo test --workspace` with rustc/cargo 1.85.0 — all 62 tests pass on macOS x86_64. Windows job verified in CI: first run caught a path-separator bug in a z0-workspace test (fixed in `cb39a98`); subsequent run is fully green on ubuntu/macos/windows + MSRV.
 - [ ] **Z0-009** Finalize `z0.toml` responsibilities and precedence versus ecosystem manifests.
   - Acceptance: RFC + examples; no duplicated dependency declarations without an explicit precedence rule.
 
