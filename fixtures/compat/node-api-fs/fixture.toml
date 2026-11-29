@@ -1,0 +1,6 @@
+schema_version = 1
+id = "node-api-fs"
+kind = "node-api"
+entry = "main.js"
+description = "Node.js builtin compatibility: node:fs module reading a sibling file."
+notes = "Requires the Node compatibility layer (node: specifier + fs API)."

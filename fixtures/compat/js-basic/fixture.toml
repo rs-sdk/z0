@@ -1,0 +1,6 @@
+schema_version = 1
+id = "js-basic"
+kind = "javascript"
+entry = "main.js"
+description = "Plain ECMAScript execution: strict-mode script with assertions."
+notes = "Baseline fixture; expected to pass under any conformant JS engine."

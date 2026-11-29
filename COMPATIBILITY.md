@@ -56,6 +56,14 @@ Target macOS, Linux, and Windows on x86_64 and ARM64 where the selected engine a
 - Python: CPython regression/stdlib tests and packaging interoperability tests.
 - Package ecosystem: representative popular packages and real project fixtures.
 
+### Fixture conventions
+
+z0-native fixtures live in `fixtures/compat/<id>/` with a versioned
+`fixture.toml` manifest and are executed by the `z0-compat` harness.
+Manifest fields, kinds, and the machine-readable results schema are
+defined in `docs/COMPAT-FIXTURES.md`. Until a runtime backend exists, the
+harness reports fixtures as `unsupported` — never `passed`.
+
 ## 11. Release rule
 
 Every release must generate a machine-readable compatibility report from tests. No release notes may claim full compatibility without a published scope and evidence.

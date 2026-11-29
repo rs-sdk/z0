@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "z0-compat-fixture"
+version = "0.1.0"
+description = "z0 compatibility fixture for Python packaging"
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+where = ["src"]

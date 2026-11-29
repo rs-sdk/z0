@@ -1,0 +1,6 @@
+schema_version = 1
+id = "web-api-fetch"
+kind = "web-api"
+entry = "main.js"
+description = "Web-standard APIs: TextEncoder, URL, AbortController, structured data."
+notes = "No network access required; exercises API surface, not fetch transport."

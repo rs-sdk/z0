@@ -47,7 +47,7 @@ crates/                 Rust workspace crates
 .github/prompts/        Repeatable implementation prompts
 .github/workflows/      CI baseline
 docs/                   Architecture decisions and specifications
-examples/               Future compatibility fixtures
+fixtures/             Compatibility fixtures (executed by `z0-compat`)
 scripts/                Cross-platform developer scripts
 AGENTS.md               Repository-wide agent instructions
 CONTEXT.md              Current project truth and constraints

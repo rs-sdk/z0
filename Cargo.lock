@@ -284,6 +284,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "z0-compat"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+ "toml",
+ "z0-core",
+]
+
+[[package]]
 name = "z0-config"
 version = "0.1.0"
 dependencies = [

@@ -1,0 +1,6 @@
+schema_version = 1
+id = "python-packaging"
+kind = "python-packaging"
+entry = "pyproject.toml"
+description = "Python packaging: PEP 621 metadata, setuptools backend, src-layout module."
+notes = "Validates manifest parse and wheel-layout conventions, not a full build."

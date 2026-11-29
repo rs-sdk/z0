@@ -1,0 +1,6 @@
+schema_version = 1
+id = "tsx-transform"
+kind = "tsx"
+entry = "App.tsx"
+description = "TSX transformation: JSX syntax plus TypeScript type annotations."
+notes = "Transformation fixture only; semantic type checking is a separate concern (COMPATIBILITY.md §6)."
