@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/z0-core",
+    "crates/z0-cli",
+]
+default-members = ["crates/z0-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+repository = "https://github.com/rs-sdk/z0"
+
+[profile.dev]
+debug = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.bench]
+inherits = "release"

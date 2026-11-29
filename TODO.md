@@ -1,0 +1,79 @@
+# TODO.md — Ordered Engineering Backlog
+
+Task status: `[ ]` not started · `[-]` in progress · `[x]` complete · `[!]` blocked.
+A task is complete only when its acceptance criteria are met and evidence is recorded.
+
+## P0 — Repository foundation
+
+- [ ] **Z0-001** Define and document CLI command naming, help conventions, exit codes, and machine-readable output.
+  - Acceptance: CLI contract table exists; errors map to stable codes; tests cover invalid commands and exit behavior.
+- [ ] **Z0-002** Add structured diagnostics and tracing abstraction.
+  - Acceptance: human and JSON output modes; secrets are redacted; unit tests cover error rendering.
+- [ ] **Z0-003** Implement layered configuration discovery and schema validation.
+  - Acceptance: documented precedence; unknown keys produce actionable diagnostics; config tests cover workspace/root behavior.
+- [ ] **Z0-004** Add workspace and project discovery for `package.json` and `pyproject.toml`.
+  - Acceptance: monorepo fixtures discover roots/members deterministically; symlink and nested-root cases tested.
+- [ ] **Z0-005** Add dependency/platform/license audit for V8, Oxc, Rolldown, Lightning CSS, CPython/PyO3, and networking/storage candidates.
+  - Acceptance: ADR/spike report lists platform support, license, build complexity, version policy, and risks.
+- [ ] **Z0-006** Create compatibility fixture conventions and machine-readable results schema.
+  - Acceptance: one JS, one TSX, one Web API, one Node API, and one Python packaging fixture can be executed by a placeholder harness.
+- [ ] **Z0-007** Create benchmark harness and fixture metadata schema.
+  - Acceptance: cold/warm modes, repetitions, correctness verification, and JSON result output are documented and smoke-tested.
+- [ ] **Z0-008** Establish CI for stable Rust and declared MSRV.
+  - Acceptance: fmt, clippy, tests, and builds run on Linux; add macOS/Windows jobs when runners/dependencies are ready.
+- [ ] **Z0-009** Finalize `z0.toml` responsibilities and precedence versus ecosystem manifests.
+  - Acceptance: RFC + examples; no duplicated dependency declarations without an explicit precedence rule.
+
+## P1 — Package and cache core
+
+- [ ] **Z0-010** Implement registry HTTP transport with retry/backoff, proxy support, and credential redaction.
+- [ ] **Z0-011** Implement content-addressed blob storage with checksum verification and atomic writes.
+- [ ] **Z0-012** Implement cross-process per-key locking and crash recovery for cache writes.
+- [ ] **Z0-013** Implement safe archive extraction (path traversal, symlink, hardlink, and file-type validation).
+- [ ] **Z0-014** Prototype npm-compatible metadata resolution and semver solving.
+- [ ] **Z0-015** Prototype Python PEP 440/508 metadata, wheel tags, extras, and markers.
+- [ ] **Z0-016** Define lockfile(s), schema versioning, deterministic serialization, and migration policy.
+- [ ] **Z0-017** Implement workspace dependency graph and catalogs/overrides for JS; document Python-specific equivalent semantics.
+- [ ] **Z0-018** Implement lifecycle-script approval and CI policy controls.
+
+## P2 — Compiler and bundler
+
+- [ ] **Z0-019** Build Oxc adapter and JS/TS/JSX golden test harness.
+- [ ] **Z0-020** Implement TS/TSX transformation and source-map output.
+- [ ] **Z0-021** Define semantic TypeScript checker adapter; measure native checker parity before selection.
+- [ ] **Z0-022** Implement module resolution for ESM, CJS, package exports/imports, aliases, and workspace links.
+- [ ] **Z0-023** Integrate Rolldown with deterministic build inputs and output manifests.
+- [ ] **Z0-024** Integrate CSS processing and HTML/asset graph.
+- [ ] **Z0-025** Implement incremental build graph, cache keys, and invalidation diagnostics.
+- [ ] **Z0-026** Implement watch mode and development server/HMR.
+
+## P3 — Runtimes
+
+- [ ] **Z0-027** Produce V8 embedding spike with startup, binary size, memory, and platform report.
+- [ ] **Z0-028** Implement JS runtime host and ESM loader.
+- [ ] **Z0-029** Implement prioritized Web APIs and WPT coverage.
+- [ ] **Z0-030** Implement Node compatibility inventory and selected builtin modules.
+- [ ] **Z0-031** Evaluate Node-API addon loading and document V8-specific addon exclusions.
+- [ ] **Z0-032** Implement managed CPython discovery/download/verification.
+- [ ] **Z0-033** Implement Python environment and wheel installation.
+- [ ] **Z0-034** Implement PyO3 bridge and test native extension loading.
+- [ ] **Z0-035** Evaluate RustPython as an experimental backend with parity report.
+
+## P4 — Unified workflow and shipping
+
+- [ ] **Z0-036** Implement cross-language task graph with concurrency and cancellation.
+- [ ] **Z0-037** Implement portable process API and shell helper for Rust/JS/Python.
+- [ ] **Z0-038** Implement unified test orchestration and structured reports.
+- [ ] **Z0-039** Implement standalone JS application packaging.
+- [ ] **Z0-040** Implement CPython-based Python app packaging.
+- [ ] **Z0-041** Add release signing, checksums, SBOM, and provenance.
+- [ ] **Z0-042** Publish compatibility and benchmark reports for each release.
+- [ ] **Z0-043** Complete 1.0 security, platform, and upgrade/recovery acceptance gates.
+
+## Current sprint — first three tasks
+
+Start with `Z0-001`, `Z0-002`, and `Z0-008`. Do not start large runtime or package-manager integrations until the Phase 0 architecture/build spikes are reviewed.
+
+## Task completion record
+
+For completed tasks, add a short evidence entry to the relevant PR or commit description: commands run, test counts, platform, benchmark artifact (if applicable), and known limitations. Keep this backlog status synchronized with actual repository state.

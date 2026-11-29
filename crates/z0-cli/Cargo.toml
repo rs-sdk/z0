@@ -1,0 +1,13 @@
+[package]
+name = "z0-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "z0"
+path = "src/main.rs"
+
+[dependencies]
+z0-core = { path = "../z0-core" }

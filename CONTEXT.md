@@ -1,0 +1,77 @@
+# CONTEXT.md — Current Project Context
+
+Last updated: 2026-11-29
+Project: `z0`
+Status: repository scaffold / Phase 0 not yet completed
+
+## 1. What z0 is
+
+z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScript, TypeScript, JSX, and Python project workflows through one CLI. It combines package management, runtimes, compilation, bundling, testing, task orchestration, caching, and standalone packaging.
+
+## 2. Current repository state
+
+- Initial Cargo workspace: `crates/z0-core` and `crates/z0-cli`.
+- Minimal CLI: `help`, `version`, and `doctor` only.
+- Architecture/product documentation and ADRs are present.
+- Agent instructions, skills, agents, and prompts are present.
+- CI baseline is configured for formatting, clippy, tests, and build.
+- No runtime engine, dependency resolver, lockfile implementation, compiler, bundler, Python manager, JS runtime, or standalone packager has been implemented yet.
+- No benchmark results have been collected.
+- No compatibility claims should be inferred from the planned architecture.
+
+## 3. Decisions already made
+
+| Topic | Current decision | Status |
+|---|---|---|
+| Product name | `z0` | Confirmed by project owner |
+| Primary implementation language | Rust | Product direction |
+| Interface | One cross-platform `z0` CLI | Product direction |
+| JS engine | V8 integration, likely via `deno_core` / `rusty_v8` | Proposed; validate build/distribution cost |
+| JS/TS parser and transformer | Oxc | Proposed |
+| JS bundler | Rolldown | Proposed |
+| CSS processing | Lightning CSS | Proposed |
+| Production Python runtime | Managed CPython + PyO3 | Proposed |
+| Alternative Python runtime | RustPython, experimental only until parity proven | Proposed |
+| Package ecosystem | npm-compatible and PyPI-compatible | Product requirement |
+| Manifest strategy | Keep `package.json` and `pyproject.toml` first-class | Product requirement |
+| Cache | Shared content-addressed storage | Product requirement |
+| OS targets | macOS, Linux, Windows | Target platforms |
+| Architecture targets | x86_64 and ARM64, gated by dependency support | Target architectures |
+
+## 4. Compatibility rules
+
+- Do not claim that Web APIs imply Node.js compatibility.
+- Do not claim that TypeScript transpilation performs semantic type checking.
+- Do not claim that a Rust-written interpreter is automatically faster than CPython for all workloads.
+- Do not claim that packaging Python creates native machine code from Python source.
+- Preserve npm and Python packaging semantics independently.
+- Treat Node-API as the preferred native-addon compatibility boundary; document unsupported V8 internals.
+- Each runtime API must be classified stable, experimental, partial, fallback, or unsupported.
+
+## 5. Performance rules
+
+- No universal 10–100× claim.
+- Benchmark cold and warm cache separately.
+- Use the same workload, output, hardware, process lifetime, and dependency state.
+- Compare against relevant tools (Bun, Deno, Node, npm, pnpm, TypeScript, esbuild, Rolldown, uv, pip, CPython).
+- Performance changes must preserve correctness and report memory/I/O as well as wall time.
+
+## 6. Open decisions for Phase 0
+
+1. Final `z0.toml` scope and precedence relative to standard manifests.
+2. Minimum supported macOS, Linux, and Windows versions.
+3. Exact V8 embedding route and build/distribution strategy.
+4. Node compatibility target and first supported builtin modules.
+5. Lockfile format strategy: native lockfile(s), import/export, and reproducibility semantics.
+6. Registry/authentication and lifecycle-script policy.
+7. Global cache quota, eviction, and cross-process lock design.
+8. Plugin API stability and process isolation.
+9. Distribution/update channels and signing/notarization requirements.
+
+## 7. Documentation precedence
+
+`PRODUCT.md` defines what; `ARCHITECTURE.md` defines boundaries; `TECH_STACK.md` defines intended technology; ADRs record decisions; `COMPATIBILITY.md`, `SECURITY.md`, and `PERFORMANCE.md` define quality gates; `PLAN.md` sequences work; `TODO.md` tracks tasks. Actual code and tests define what currently works.
+
+## 8. Agent operating rule
+
+Before editing, inspect the relevant files and current code. Work only on the requested task and its dependencies. Update `TODO.md`, `CONTEXT.md`, and relevant specs when decisions or shipped behavior change. Never mark a task complete without tests or an explicit reason tests could not run.
