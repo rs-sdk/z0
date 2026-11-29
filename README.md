@@ -48,6 +48,7 @@ crates/                 Rust workspace crates
   z0-net/               Registry HTTP transport (retries, proxy, auth)
   z0-cache/             Content-addressed blob store (integrity, atomic writes)
   z0-archive/           Safe tar/zip extraction (traversal/link/type guards)
+  z0-npm/               npm packuments + semver range resolution
   z0-cli/               `z0` executable
 .agents/skills/         Reusable agent skills
 .github/agents/         Specialized coding agents

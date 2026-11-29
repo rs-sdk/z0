@@ -2301,6 +2301,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "z0-npm"
+version = "0.1.0"
+dependencies = [
+ "semver",
+ "serde",
+ "serde_json",
+ "z0-core",
+]
+
+[[package]]
 name = "z0-workspace"
 version = "0.1.0"
 dependencies = [
