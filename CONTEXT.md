@@ -14,7 +14,7 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 - CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, structured diagnostics/tracing via `z0_core::diagnostics` (human + JSON rendering, secrets redacted via `z0_core::redact`). `doctor` reports discovered config layers and project/workspace discovery (`project_root`, `workspace_members`, `project_error`).
 - Architecture/product documentation and ADRs are present.
 - Agent instructions, skills, agents, and prompts are present.
-- CI baseline is configured for formatting, clippy, tests, and build.
+- CI baseline runs fmt, clippy, tests, and build on Linux/macOS/Windows (stable) plus an MSRV 1.85.0 test+build job.
 - No runtime engine, dependency resolver, lockfile implementation, compiler, bundler, Python manager, JS runtime, or standalone packager has been implemented yet.
 - No benchmark results have been collected.
 - No compatibility claims should be inferred from the planned architecture.

@@ -31,3 +31,39 @@ jobs:
         run: cargo test --workspace
       - name: Build
         run: cargo build --workspace
+
+  rust-platforms:
+    name: Rust checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --workspace
+      - name: Build
+        run: cargo build --workspace
+
+  rust-msrv:
+    name: MSRV 1.85.0 (ubuntu-latest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - uses: Swatinem/rust-cache@v2
+      # fmt/clippy intentionally run on stable only: rustfmt output can drift
+      # between versions, and the declared MSRV gate is build + test.
+      - name: Test
+        run: cargo test --workspace
+      - name: Build
+        run: cargo build --workspace
