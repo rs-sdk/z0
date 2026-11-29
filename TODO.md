@@ -35,7 +35,8 @@ A task is complete only when its acceptance criteria are met and evidence is rec
 
 ## P1 — Package and cache core
 
-- [ ] **Z0-010** Implement registry HTTP transport with retry/backoff, proxy support, and credential redaction.
+- [x] **Z0-010** Implement registry HTTP transport with retry/backoff, proxy support, and credential redaction.
+  - Evidence: new `z0-net` crate — `Transport`/`TransportConfig` wrap reqwest 0.13 blocking + rustls (platform verifier, no OpenSSL). Retry on transport errors and 408/429/500/502/503/504 with exponential backoff + ≤25% jitter, `Retry-After` honored; other 4xx not retried. Proxy: env vars via reqwest `system-proxy` + explicit `proxy_url` override (invalid → `CONFIG_ERROR` exit 3). Credentials: `Auth::Bearer`/`Auth::Basic` applied per-request, never rendered (Debug prints `***`); URLs sanitized of userinfo before requests so reqwest errors can't leak secrets; `offline` mode fails fast. 7 unit + 11 integration tests against a scripted in-process HTTP server cover retry sequences, exhaustion counts, timeout retry, header delivery, token non-leakage, proxy absolute-URI form, offline. Contract in `docs/NET.md`. Validated: `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test -p z0-net` (18 tests), macOS rustc 1.93.1.
 - [ ] **Z0-011** Implement content-addressed blob storage with checksum verification and atomic writes.
 - [ ] **Z0-012** Implement cross-process per-key locking and crash recovery for cache writes.
 - [ ] **Z0-013** Implement safe archive extraction (path traversal, symlink, hardlink, and file-type validation).

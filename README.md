@@ -41,6 +41,11 @@ versioned JSON output format (`z0 --json …`) — is specified in
 ```text
 crates/                 Rust workspace crates
   z0-core/              Shared types and core contracts
+  z0-config/            Layered z0.toml discovery and validation
+  z0-workspace/         package.json/pyproject.toml project discovery
+  z0-compat/            Compatibility fixture harness
+  z0-bench/             Benchmark harness
+  z0-net/               Registry HTTP transport (retries, proxy, auth)
   z0-cli/               `z0` executable
 .agents/skills/         Reusable agent skills
 .github/agents/         Specialized coding agents
