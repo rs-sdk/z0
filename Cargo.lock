@@ -280,6 +280,7 @@ dependencies = [
  "serde_json",
  "z0-config",
  "z0-core",
+ "z0-workspace",
 ]
 
 [[package]]
@@ -298,6 +299,15 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "z0-workspace"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tempfile",
+ "z0-core",
 ]
 
 [[package]]

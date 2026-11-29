@@ -62,6 +62,12 @@ pub enum Payload {
         status: String,
         /// Discovered `z0.toml` config layers, lowest to highest precedence.
         config_files: Vec<String>,
+        /// Discovered project root directory, if any.
+        project_root: Option<String>,
+        /// Resolved npm workspace member directories.
+        workspace_members: Vec<String>,
+        /// Project discovery error, if manifest parsing failed.
+        project_error: Option<String>,
     },
 }
 
@@ -205,6 +211,20 @@ pub fn dispatch(command: &Command) -> Payload {
                     .into_iter()
                     .map(|layer| layer.path.display().to_string())
                     .collect();
+            let (project_root, workspace_members, project_error) =
+                match z0_workspace::discover(&cwd) {
+                    Ok(Some(project)) => (
+                        Some(project.root.dir.display().to_string()),
+                        project
+                            .members
+                            .iter()
+                            .map(|p| p.display().to_string())
+                            .collect(),
+                        None,
+                    ),
+                    Ok(None) => (None, Vec::new(), None),
+                    Err(err) => (None, Vec::new(), Some(err.to_string())),
+                };
             Payload::Doctor {
                 version: z0_core::VERSION.to_owned(),
                 host_os: std::env::consts::OS.to_owned(),
@@ -212,6 +232,9 @@ pub fn dispatch(command: &Command) -> Payload {
                 status: "scaffold only; runtime/package/build subsystems are not implemented"
                     .to_owned(),
                 config_files,
+                project_root,
+                workspace_members,
+                project_error,
             }
         }
     }
@@ -228,15 +251,28 @@ pub fn human_text(payload: &Payload) -> String {
             host_arch,
             status,
             config_files,
+            project_root,
+            workspace_members,
+            project_error,
         } => {
             let config = if config_files.is_empty() {
                 "none".to_owned()
             } else {
                 config_files.join(", ")
             };
-            format!(
-                "z0 {version}\nhost: {host_os}-{host_arch}\nconfig: {config}\nstatus: {status}\n"
-            )
+            let project = project_root.clone().unwrap_or_else(|| "none".to_owned());
+            let members = if workspace_members.is_empty() {
+                "none".to_owned()
+            } else {
+                workspace_members.join(", ")
+            };
+            let mut out = format!(
+                "z0 {version}\nhost: {host_os}-{host_arch}\nconfig: {config}\nproject: {project}\nworkspace members: {members}\nstatus: {status}\n"
+            );
+            if let Some(err) = project_error {
+                out.push_str(&format!("project error: {err}\n"));
+            }
+            out
         }
     }
 }
@@ -249,7 +285,7 @@ pub fn help_text(topic: Option<&str>) -> String {
             "z0 version\n\nPrint the z0 version and exit.\n\nUSAGE:\n    z0 version\n\nALIASES:\n    z0 --version, z0 -V\n".to_owned()
         }
         Some("doctor") => {
-            "z0 doctor\n\nPrint z0 version, host platform information, and discovered z0.toml config layers.\n\nUSAGE:\n    z0 doctor\n".to_owned()
+            "z0 doctor\n\nPrint z0 version, host platform information, discovered z0.toml config layers, and project/workspace discovery.\n\nUSAGE:\n    z0 doctor\n".to_owned()
         }
         Some(other) => general_help().replace(
             "AVAILABLE COMMANDS:",

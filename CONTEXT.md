@@ -10,8 +10,8 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 
 ## 2. Current repository state
 
-- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — provisional empty schema pending Z0-009), `z0-cli`.
-- CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, structured diagnostics/tracing via `z0_core::diagnostics` (human + JSON rendering, secrets redacted via `z0_core::redact`). `doctor` reports discovered config layers.
+- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — provisional empty schema pending Z0-009), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-cli`.
+- CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, structured diagnostics/tracing via `z0_core::diagnostics` (human + JSON rendering, secrets redacted via `z0_core::redact`). `doctor` reports discovered config layers and project/workspace discovery (`project_root`, `workspace_members`, `project_error`).
 - Architecture/product documentation and ADRs are present.
 - Agent instructions, skills, agents, and prompts are present.
 - CI baseline is configured for formatting, clippy, tests, and build.

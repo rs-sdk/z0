@@ -1,0 +1,17 @@
+[package]
+name = "z0-workspace"
+description = "Project and workspace discovery for package.json and pyproject.toml"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = "1.0.154"
+z0-core = { path = "../z0-core" }
+
+[dev-dependencies]
+tempfile = "3"
