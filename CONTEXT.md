@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-29
 Project: `z0`
-Status: repository scaffold / Phase 0 in progress (Z0-001 complete)
+Status: repository scaffold / Phase 0 complete (all P0 tasks Z0-001–Z0-009 done)
 
 ## 1. What z0 is
 
@@ -26,10 +26,10 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 | Product name | `z0` | Confirmed by project owner |
 | Primary implementation language | Rust | Product direction |
 | Interface | One cross-platform `z0` CLI | Product direction |
-| JS engine | V8 integration, likely via `deno_core` / `rusty_v8` | Proposed; validate build/distribution cost |
-| JS/TS parser and transformer | Oxc | Proposed |
-| JS bundler | Rolldown | Proposed |
-| CSS processing | Lightning CSS | Proposed |
+| JS engine | V8 via `v8`/`rusty_v8` or `deno_core` — decided by Phase 1 spike (ADR-0005) | Audited; spike pending |
+| JS/TS parser and transformer | Oxc | Audited (ADR-0005); MSRV 1.96–1.98 forces adapter-crate MSRV raise |
+| JS bundler | Rolldown | Audited (ADR-0005); Rust crate is non-semver → adapter spike gate |
+| CSS processing | Lightning CSS | Audited (ADR-0005); MPL-2.0 license, pre-1.0 alpha |
 | Production Python runtime | Managed CPython + PyO3 | Proposed |
 | Alternative Python runtime | RustPython, experimental only until parity proven | Proposed |
 | Package ecosystem | npm-compatible and PyPI-compatible | Product requirement |
@@ -58,15 +58,16 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 
 ## 6. Open decisions for Phase 0
 
-1. Final `z0.toml` scope and precedence relative to standard manifests.
+1. ~~Final `z0.toml` scope and precedence~~ — resolved by ADR-0004.
 2. Minimum supported macOS, Linux, and Windows versions.
-3. Exact V8 embedding route and build/distribution strategy.
+3. Exact V8 embedding route and build/distribution strategy — narrowed by ADR-0005 (v8 vs deno_core spike; Windows x64 only).
 4. Node compatibility target and first supported builtin modules.
 5. Lockfile format strategy: native lockfile(s), import/export, and reproducibility semantics.
 6. Registry/authentication and lifecycle-script policy.
 7. Global cache quota, eviction, and cross-process lock design.
 8. Plugin API stability and process isolation.
 9. Distribution/update channels and signing/notarization requirements.
+10. Engine MSRV policy — resolved directionally by ADR-0005: infrastructure stays at 1.85; engine adapter crates declare their own higher `rust-version` as engines land.
 
 ## 7. Documentation precedence
 

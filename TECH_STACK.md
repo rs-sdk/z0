@@ -38,3 +38,4 @@ Technology choices here are proposed defaults, not unconditional dependencies. P
 - Minimum Rust version: 1.85 (re-evaluate as dependencies evolve).
 - CI should test the declared MSRV and current stable once dependency selection is established.
 - Do not use nightly-only features in production crates without an ADR and fallback plan.
+- Engine/infrastructure dependency audit completed in `docs/decisions/ADR-0005-engine-dependency-audit.md`; adoption remains gated per candidate there.
