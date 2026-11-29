@@ -2,6 +2,7 @@
 //!
 //! Keep this crate independent from CLI presentation and language-engine internals.
 
+pub mod diagnostics;
 pub mod error;
 pub mod output;
 pub mod redact;

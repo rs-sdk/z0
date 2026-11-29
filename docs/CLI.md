@@ -125,11 +125,36 @@ Failure envelope:
 | `version` | `version` (string) |
 | `doctor` | `version`, `host_os`, `host_arch`, `status` (strings) |
 
-## 7. Error behavior
+## 7. Error behavior and diagnostics
+
+All errors are represented internally as `z0_core::error::AppError` (stable
+`ErrorCode` + message + optional hint) and rendered as structured
+`z0_core::diagnostics::Diagnostic` values. Renderers apply secret redaction
+(`token=…`, `password: …`, `Bearer …`, JSON `"key": "value"` forms → `***`)
+in both formats.
 
 - Unknown command → exit `2`, `USAGE_ERROR`, hint to run `z0 --help`.
 - Unknown option → exit `2`, `USAGE_ERROR`.
 - Unexpected positional argument → exit `2`, `USAGE_ERROR`.
 - Unknown `z0 help <topic>` → exit `2`, `USAGE_ERROR`.
-- All diagnostics are redacted and written to stderr as
-  `z0: error: <message>` plus an optional `hint: <hint>` line.
+
+### Human diagnostics (stderr, default mode)
+
+```text
+error[USAGE_ERROR]: unknown command 'bogus'
+  = hint: Run `z0 --help` for usage.
+```
+
+### JSON diagnostics (stderr, `--json` mode)
+
+One JSON object per diagnostic line; stdout still carries only the result
+envelope:
+
+```json
+{"severity":"error","code":"USAGE_ERROR","message":"unknown command 'bogus'","hint":"Run `z0 --help` for usage."}
+```
+
+Optional `span` (`{path, line, column}`) and `hint` fields are omitted when
+absent. Internal trace events use the same level/severity vocabulary via
+`z0_core::diagnostics::TraceEvent` (`error`, `warning`, `info`, `debug`,
+`trace`) rendered by the same human/JSON renderers.

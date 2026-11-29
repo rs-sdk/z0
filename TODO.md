@@ -8,8 +8,9 @@ A task is complete only when its acceptance criteria are met and evidence is rec
 - [x] **Z0-001** Define and document CLI command naming, help conventions, exit codes, and machine-readable output.
   - Acceptance: CLI contract table exists; errors map to stable codes; tests cover invalid commands and exit behavior.
   - Evidence: `docs/CLI.md` defines naming, flags, help, exit codes (0/2/3/4/5/6/70), and the versioned JSON envelope. `z0_core::error::ErrorCode`/`AppError` map errors to stable exit codes; `z0_core::output` emits `schema_version: 1` envelopes; `z0_core::redact` scrubs secrets from diagnostics. Tests: 9 core unit, 13 CLI unit, 10 CLI integration tests covering help/version/doctor, unknown command/option/argument (exit 2), JSON success/failure envelopes, stderr/stdout separation, and secret redaction. Validated with `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace`, `cargo build --workspace` on macOS (rustc 1.93.1).
-- [ ] **Z0-002** Add structured diagnostics and tracing abstraction.
+- [x] **Z0-002** Add structured diagnostics and tracing abstraction.
   - Acceptance: human and JSON output modes; secrets are redacted; unit tests cover error rendering.
+  - Evidence: `z0_core::diagnostics` provides `Level`, `Diagnostic` (severity/code/message/hint/span), `TraceEvent`, and human+JSON renderers with redaction; `z0-cli` renders all errors through it (JSON mode emits a JSON diagnostic object on stderr). Unit tests cover rendering, spans, hints, redaction, and event fields; integration test asserts the JSON diagnostic on stderr. `TraceEvent` has no emitters yet — first producers arrive with cache/net/runtime subsystems. Validated with `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test --workspace` (40 tests), `cargo build --workspace` on macOS (rustc 1.93.1).
 - [ ] **Z0-003** Implement layered configuration discovery and schema validation.
   - Acceptance: documented precedence; unknown keys produce actionable diagnostics; config tests cover workspace/root behavior.
 - [ ] **Z0-004** Add workspace and project discovery for `package.json` and `pyproject.toml`.

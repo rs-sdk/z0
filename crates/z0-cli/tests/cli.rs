@@ -135,6 +135,18 @@ fn json_failure_keeps_stdout_valid_and_stderr_diagnostic() {
 }
 
 #[test]
+fn json_failure_emits_structured_diagnostic_on_stderr() {
+    let out = z0(&["--json", "frobnicate"]);
+    assert_eq!(out.status.code(), Some(2));
+    let se = stderr(&out);
+    let d: serde_json::Value = serde_json::from_str(se.trim()).unwrap();
+    assert_eq!(d["severity"], "error");
+    assert_eq!(d["code"], "USAGE_ERROR");
+    assert!(d["message"].as_str().unwrap().contains("unknown command"));
+    assert!(d["hint"].as_str().unwrap().contains("z0 --help"));
+}
+
+#[test]
 fn json_failure_for_invalid_argument() {
     let out = z0(&["--json", "doctor", "extra"]);
     assert_eq!(out.status.code(), Some(2));

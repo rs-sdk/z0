@@ -3,9 +3,9 @@ mod cli;
 use std::io::Write;
 use std::process::ExitCode;
 
-use z0_core::error::AppError;
+use z0_core::diagnostics::{self, Diagnostic};
+use z0_core::error::{AppError, ErrorCode};
 use z0_core::output;
-use z0_core::redact::redact_secrets;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -39,26 +39,25 @@ fn run(args: &[String]) -> Result<cli::Payload, AppError> {
 
 fn report_error(err: &AppError, json: bool) {
     // Diagnostics always go to stderr so stdout stays machine-readable.
-    let message = redact_secrets(&err.message);
-    eprintln!("z0: error: {message}");
-    if let Some(hint) = &err.hint {
-        eprintln!("hint: {}", redact_secrets(hint));
+    // Rendering applies secret redaction in both formats.
+    let diagnostic = Diagnostic::from_error(err);
+    if json {
+        eprintln!("{}", diagnostics::render_diagnostic_json(&diagnostic));
+    } else {
+        eprint!("{}", diagnostics::render_diagnostic_human(&diagnostic));
     }
     if json {
-        match output::failure_json(err) {
-            Ok(json) => println!("{json}"),
-            Err(ser_err) => {
-                let _ = writeln!(
-                    std::io::stderr(),
-                    "z0: internal error: failed to serialize error envelope: {ser_err}"
-                );
-            }
+        if let Err(ser_err) = output::failure_json(err).map(|json| println!("{json}")) {
+            let _ = writeln!(
+                std::io::stderr(),
+                "z0: internal error: failed to serialize error envelope: {ser_err}"
+            );
         }
     }
 }
 
 fn internal_error(message: &str) -> ExitCode {
-    let err = AppError::new(z0_core::error::ErrorCode::InternalError, message);
+    let err = AppError::new(ErrorCode::InternalError, message);
     report_error(&err, true);
     ExitCode::from(err.exit_code())
 }
