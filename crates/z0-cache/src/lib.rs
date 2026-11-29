@@ -15,10 +15,11 @@
 
 use std::fmt;
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 use base64::Engine;
+use fs2::FileExt;
 use sha2::{Digest as Sha2Digest, Sha256, Sha384, Sha512};
 use z0_core::error::{AppError, ErrorCode};
 
@@ -360,6 +361,117 @@ impl BlobStore {
     pub fn verify(&self, digest: &Digest) -> Result<(), AppError> {
         self.get(digest).map(|_| ())
     }
+
+    /// Path of the lock file guarding `key` (may not exist).
+    ///
+    /// Keys are arbitrary strings (package ids, cache keys); they are hashed
+    /// with SHA-256 so lock filenames are always safe path components.
+    pub fn lock_path_for(&self, key: &str) -> PathBuf {
+        let hex = hex_encode(&Sha256::digest(key.as_bytes()));
+        self.root
+            .join("locks")
+            .join(&hex[..SHARD_LEN])
+            .join(format!("{}.lock", &hex[SHARD_LEN..]))
+    }
+
+    /// Acquires the exclusive cross-process lock for `key`, blocking until
+    /// available. Returns a [`KeyLock`] guard; dropping it releases the
+    /// lock. OS file locks are released automatically if the process dies,
+    /// so crash recovery is implicit — stale `.lock` files are harmless.
+    pub fn lock_key(&self, key: &str) -> Result<KeyLock, AppError> {
+        let (file, path) = self.open_lock_file(key)?;
+        file.lock_exclusive().map_err(|e| {
+            AppError::new(
+                ErrorCode::OperationError,
+                format!("failed to lock '{}': {e}", path.display()),
+            )
+        })?;
+        Ok(KeyLock { file, path })
+    }
+
+    /// Non-blocking variant of [`Self::lock_key`]: returns `Ok(None)` when
+    /// another process holds the lock.
+    pub fn try_lock_key(&self, key: &str) -> Result<Option<KeyLock>, AppError> {
+        let (file, path) = self.open_lock_file(key)?;
+        match file.try_lock_exclusive() {
+            Ok(()) => Ok(Some(KeyLock { file, path })),
+            Err(e) if e.kind() == io::ErrorKind::WouldBlock => Ok(None),
+            Err(e) => Err(AppError::new(
+                ErrorCode::OperationError,
+                format!("failed to try-lock '{}': {e}", path.display()),
+            )),
+        }
+    }
+
+    /// Runs `f` while holding the exclusive lock for `key`.
+    ///
+    /// Canonical cache-write pattern: lock → mutate/verify → unlock, so
+    /// concurrent processes cannot interleave writes to the same key.
+    pub fn with_key_lock<R>(
+        &self,
+        key: &str,
+        f: impl FnOnce() -> Result<R, AppError>,
+    ) -> Result<R, AppError> {
+        let _guard = self.lock_key(key)?;
+        f()
+    }
+
+    fn open_lock_file(&self, key: &str) -> Result<(File, PathBuf), AppError> {
+        let path = self.lock_path_for(key);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| {
+                AppError::new(
+                    ErrorCode::OperationError,
+                    format!("failed to create '{}': {e}", parent.display()),
+                )
+            })?;
+        }
+        let mut file = fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .open(&path)
+            .map_err(|e| {
+                AppError::new(
+                    ErrorCode::OperationError,
+                    format!("failed to open lock file '{}': {e}", path.display()),
+                )
+            })?;
+        // Informational content for debugging; never load-bearing.
+        let _ = file.seek(SeekFrom::End(0));
+        let _ = writeln!(
+            file,
+            "pid={} acquired={}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        );
+        Ok((file, path))
+    }
+}
+
+/// Exclusive lock guard for a cache key. Releases on drop; the OS also
+/// releases the underlying file lock if the process exits unexpectedly.
+#[derive(Debug)]
+pub struct KeyLock {
+    file: File,
+    path: PathBuf,
+}
+
+impl KeyLock {
+    /// Path of the lock file.
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Drop for KeyLock {
+    fn drop(&mut self) {
+        let _ = FileExt::unlock(&self.file);
+    }
 }
 
 /// fsyncs the directory containing `path` so the rename is durable.
@@ -533,6 +645,116 @@ mod tests {
         let data: Vec<u8> = vec![0xabu8; 1024 * 1024].repeat(5);
         let digest = store.put(Cursor::new(&data), HashAlgo::Sha256).unwrap();
         assert_eq!(store.get(&digest).unwrap().len(), data.len());
+    }
+
+    #[test]
+    fn lock_path_is_deterministic_and_key_safe() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = BlobStore::open(tmp.path()).unwrap();
+        let p1 = store.lock_path_for("pkg-a@1.0.0");
+        let p2 = store.lock_path_for("pkg-a@1.0.0");
+        assert_eq!(p1, p2);
+        assert!(p1.starts_with(tmp.path().join("locks")));
+        // Hostile keys still produce safe paths (hashed, not embedded).
+        let hostile = store.lock_path_for("../../etc/passwd\0evil");
+        assert!(hostile.starts_with(tmp.path().join("locks")));
+        assert_ne!(hostile, p1);
+    }
+
+    #[test]
+    fn try_lock_reports_contention_and_reacquires_after_drop() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = BlobStore::open(tmp.path()).unwrap();
+        let first = store.try_lock_key("k").unwrap();
+        assert!(first.is_some());
+        // Second handle on the same key cannot acquire while held.
+        assert!(store.try_lock_key("k").unwrap().is_none());
+        // Different key is independent.
+        assert!(store.try_lock_key("other").unwrap().is_some());
+        drop(first);
+        assert!(store.try_lock_key("k").unwrap().is_some());
+    }
+
+    #[test]
+    fn stale_lock_file_does_not_block() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = BlobStore::open(tmp.path()).unwrap();
+        let path = store.lock_path_for("stale");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, b"garbage from a crashed process").unwrap();
+        let guard = store.lock_key("stale").unwrap();
+        assert!(
+            guard
+                .path()
+                .file_name()
+                .unwrap()
+                .to_string_lossy()
+                .ends_with(".lock")
+        );
+    }
+
+    #[test]
+    fn with_key_lock_runs_closure_and_releases() {
+        let tmp = tempfile::tempdir().unwrap();
+        let store = BlobStore::open(tmp.path()).unwrap();
+        let v = store.with_key_lock("k", || Ok(41 + 1)).unwrap();
+        assert_eq!(v, 42);
+        assert!(store.try_lock_key("k").unwrap().is_some());
+    }
+
+    /// Real cross-process test: this test binary re-executes itself as a
+    /// child that grabs the lock, prints LOCKED, then dies via
+    /// `process::exit` (simulating a crash — the OS must release the lock).
+    #[test]
+    fn cross_process_locking_and_crash_release() {
+        const CHILD_ENV: &str = "Z0_CACHE_LOCK_CHILD";
+        const ROOT_ENV: &str = "Z0_CACHE_LOCK_ROOT";
+        const KEY_ENV: &str = "Z0_CACHE_LOCK_KEY";
+        if let Ok(root) = std::env::var(ROOT_ENV) {
+            // ---- child path ----
+            let key = std::env::var(KEY_ENV).unwrap();
+            let store = BlobStore::open(&root).unwrap();
+            let _guard = store.lock_key(&key).unwrap();
+            println!("LOCKED");
+            use std::io::Write as _;
+            std::io::stdout().flush().unwrap();
+            std::thread::sleep(Duration::from_secs(30));
+            std::process::exit(0); // unreachable; crash simulation
+        }
+        // ---- parent path ----
+        let tmp = tempfile::tempdir().unwrap();
+        let exe = std::env::current_exe().unwrap();
+        let mut child = std::process::Command::new(exe)
+            .args([
+                "--exact",
+                "tests::cross_process_locking_and_crash_release",
+                "--nocapture",
+            ])
+            .env(CHILD_ENV, "1")
+            .env(ROOT_ENV, tmp.path())
+            .env(KEY_ENV, "contended")
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        // Wait for the child to report it holds the lock.
+        use std::io::{BufRead, BufReader};
+        let stdout = child.stdout.take().unwrap();
+        let mut locked = false;
+        for line in BufReader::new(stdout).lines() {
+            if line.unwrap().trim() == "LOCKED" {
+                locked = true;
+                break;
+            }
+        }
+        assert!(locked, "child never acquired the lock");
+        // While the child holds it, we cannot.
+        let store = BlobStore::open(tmp.path()).unwrap();
+        assert!(store.try_lock_key("contended").unwrap().is_none());
+        // Kill the child (crash) — OS must release the lock.
+        child.kill().unwrap();
+        child.wait().unwrap();
+        // Lock is acquirable again without any stale-lock cleanup.
+        assert!(store.try_lock_key("contended").unwrap().is_some());
     }
 
     #[test]

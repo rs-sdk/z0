@@ -63,9 +63,33 @@ key, so a SHA-256 and SHA-512 of the same bytes are distinct entries.
 | Malformed digest/SRI, integrity mismatch on put | `VALIDATION_ERROR` | 4 |
 | Cache miss, I/O failure, on-disk corruption | `OPERATION_ERROR` | 6 |
 
+## Cross-process locking (Z0-012)
+
+`BlobStore` provides per-key exclusive locks for cache writes
+(SECURITY.md §5):
+
+```rust
+let guard = store.lock_key("npm:lodash@4.17.21")?;   // blocks
+let maybe = store.try_lock_key(key)?;                // Ok(None) if held
+let v = store.with_key_lock(key, || { /* mutate */ Ok(()) })?;
+```
+
+- Lock files live at `<root>/locks/<2-hex>/<rest>.lock`; the key is
+  SHA-256-hashed so arbitrary key strings (package ids, cache keys) always
+  produce safe path components.
+- Implementation: `fs2` OS file locks (`flock`/`LockFileEx`) — blocking
+  `lock_exclusive`, non-blocking `try_lock_exclusive` (`WouldBlock` →
+  `Ok(None)`).
+- **Crash recovery is implicit**: OS file locks release on process death,
+  so a killed/crashed holder never wedges a key. Stale `.lock` files are
+  inert and need no cleanup; their contents (pid + timestamp) are
+  informational only.
+- Canonical write pattern: `with_key_lock` (or manual guard) → mutate →
+  release. Keep lock scope short; lock ordering across multiple keys is
+  the caller's responsibility (document when multi-key flows exist).
+
 ## Not in scope (later tasks)
 
-- Cross-process per-key locking and crash recovery — Z0-012.
 - Archive extraction — Z0-013. Registry fetch → `put_with_expected` —
   resolver tasks Z0-014/015. Garbage collection/reference tracking —
   later cache tasks. Quota/eviction — open decision in CONTEXT.md §6.

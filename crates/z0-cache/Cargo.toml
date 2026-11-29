@@ -11,6 +11,7 @@ path = "src/lib.rs"
 
 [dependencies]
 base64 = "0.23"
+fs2 = "0.4"
 sha2 = "0.10"
 tempfile = "3"
 z0-core = { path = "../z0-core" }
