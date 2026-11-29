@@ -1,0 +1,7 @@
+schema_version = 1
+id = "files-hash-smoke"
+description = "Smoke fixture: recursively FNV-1a hash every file and write hashes.txt to the state dir."
+repetitions = 3
+
+[workload]
+kind = "files-hash"

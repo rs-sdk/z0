@@ -1,0 +1,13 @@
+schema_version = 1
+id = "command-smoke"
+description = "Smoke fixture: spawn the harness itself via program=\"self\" and verify exit code/stdout."
+repetitions = 3
+
+[workload]
+kind = "command"
+program = "self"
+args = []
+
+[expect]
+exit_code = 0
+stdout_contains = "selftest ok"

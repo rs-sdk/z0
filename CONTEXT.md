@@ -10,13 +10,13 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 
 ## 2. Current repository state
 
-- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — v1 schema per ADR-0004), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-compat` (compat fixture harness — fixtures report `unsupported` until runtimes exist), `z0-cli`.
+- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — v1 schema per ADR-0004), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-compat` (compat fixture harness — fixtures report `unsupported` until runtimes exist), `z0-bench` (benchmark harness — cold/warm modes, repetitions, correctness checks, JSON results per `docs/BENCH.md`), `z0-cli`.
 - CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, structured diagnostics/tracing via `z0_core::diagnostics` (human + JSON rendering, secrets redacted via `z0_core::redact`). `doctor` reports discovered config layers and project/workspace discovery (`project_root`, `workspace_members`, `project_error`).
 - Architecture/product documentation and ADRs are present.
 - Agent instructions, skills, agents, and prompts are present.
 - CI baseline runs fmt, clippy, tests, and build on Linux/macOS/Windows (stable) plus an MSRV 1.85.0 test+build job.
 - No runtime engine, dependency resolver, lockfile implementation, compiler, bundler, Python manager, JS runtime, or standalone packager has been implemented yet.
-- No benchmark results have been collected.
+- Benchmark harness exists (`z0-bench`, `fixtures/bench/`); only smoke fixtures measured so far — no real workload baselines yet.
 - No compatibility claims should be inferred from the planned architecture.
 
 ## 3. Decisions already made

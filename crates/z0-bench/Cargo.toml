@@ -1,0 +1,21 @@
+[package]
+name = "z0-bench"
+description = "Benchmark harness for z0"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "z0-bench"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+toml = "1.2.3"
+tempfile = "3"
+z0-core = { path = "../z0-core" }
