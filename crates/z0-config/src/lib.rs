@@ -9,9 +9,10 @@
 //! 3. The nearest `z0.toml` to the working directory (highest precedence).
 //!
 //! Tables merge recursively; scalar and array values are replaced by
-//! higher-precedence layers. The accepted key schema is provisional pending
-//! Z0-009; unknown keys currently produce warning diagnostics rather than
-//! hard failures so older binaries tolerate newer config files.
+//! higher-precedence layers. The accepted key schema is the v1 set defined
+//! by ADR-0004 (`docs/decisions/ADR-0004-z0-toml-responsibilities.md`);
+//! unknown keys produce warning diagnostics so older binaries tolerate
+//! newer config files.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -142,12 +143,16 @@ pub fn discover(start: &Path, global: Option<&Path>) -> Vec<Layer> {
     layers
 }
 
+/// The v1 `z0.toml` key schema from ADR-0004, as dotted key paths.
+///
+/// `z0.toml` configures z0 tool behavior only; dependency and project
+/// metadata remain owned by `package.json`/`pyproject.toml`.
+pub const V1_SCHEMA_KEYS: &[&str] = &["log.level", "cache.dir", "network.offline", "shell.prefer"];
+
 /// The accepted `z0.toml` key schema, expressed as dotted key paths.
 ///
 /// A path in the set is a leaf value; any proper prefix of a path must be a
-/// TOML table. The schema is provisional until Z0-009 defines `z0.toml`
-/// responsibilities; [`Schema::empty`] accepts no keys, so every key in a
-/// `z0.toml` currently produces an "unknown key" warning.
+/// TOML table. See ADR-0004 for responsibilities and precedence.
 #[derive(Debug, Clone, Default)]
 pub struct Schema {
     leaves: BTreeSet<String>,
@@ -171,11 +176,9 @@ impl Schema {
         }
     }
 
-    /// The provisional schema used until Z0-009 lands.
-    ///
-    /// Currently accepts only an empty `z0.toml`; every key warns.
-    pub fn provisional() -> Self {
-        Self::empty()
+    /// The v1 schema defined by ADR-0004.
+    pub fn v1() -> Self {
+        Self::new(V1_SCHEMA_KEYS.iter().copied())
     }
 
     fn check(&self, dotted: &str) -> KeyKind {
@@ -310,11 +313,11 @@ fn merge_tables(base: &mut toml::Table, overlay: &toml::Table) {
     }
 }
 
-/// Convenience: discover layers at `start` and load them with the
-/// provisional schema.
+/// Convenience: discover layers at `start` and load them with the v1
+/// schema from ADR-0004.
 pub fn load_discovered(start: &Path) -> Result<LoadedConfig, AppError> {
     let layers = discover(start, default_global_path().as_deref());
-    load(&layers, &Schema::provisional())
+    load(&layers, &Schema::v1())
 }
 
 #[cfg(test)]
@@ -407,6 +410,28 @@ mod tests {
         let schema = Schema::new(["version"]);
         let (_t, diags) = parse_and_validate("test", "[version]\nmajor = 1\n", &schema).unwrap();
         assert!(diags.is_empty());
+    }
+
+    #[test]
+    fn v1_schema_accepts_adr_keys_and_rejects_ecosystem_keys() {
+        let (_t, diags) = parse_and_validate(
+            "z0.toml",
+            "[log]\nlevel = \"debug\"\n[cache]\ndir = \".z0/cache\"\n[network]\noffline = true\n[shell]\nprefer = \"bash\"\n",
+            &Schema::v1(),
+        )
+        .unwrap();
+        assert!(diags.is_empty(), "unexpected diagnostics: {diags:?}");
+
+        // Dependency/project metadata belongs to ecosystem manifests
+        // (ADR-0004); z0.toml must not redeclare it.
+        let (_t, diags) = parse_and_validate(
+            "z0.toml",
+            "[dependencies]\nreact = \"^19\"\n",
+            &Schema::v1(),
+        )
+        .unwrap();
+        assert_eq!(diags.len(), 1);
+        assert!(diags[0].message.contains("'dependencies'"));
     }
 
     #[test]
