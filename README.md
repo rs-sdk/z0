@@ -50,6 +50,7 @@ crates/                 Rust workspace crates
   z0-archive/           Safe tar/zip extraction (traversal/link/type guards)
   z0-npm/               npm packuments + semver range resolution
   z0-python/            PEP 440/508, wheel tags, PyPI metadata
+  z0-lockfile/          z0.lock schema, deterministic serialization, migrations
   z0-cli/               `z0` executable
 .agents/skills/         Reusable agent skills
 .github/agents/         Specialized coding agents

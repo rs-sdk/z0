@@ -2434,6 +2434,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "z0-lockfile"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "tempfile",
+ "toml",
+ "z0-core",
+]
+
+[[package]]
 name = "z0-net"
 version = "0.1.0"
 dependencies = [

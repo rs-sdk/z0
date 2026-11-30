@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-29
 Project: `z0`
-Status: Phase 0 complete (Z0-001–Z0-009); P1 in progress — Z0-010–Z0-015 done; Z0-016+ pending
+Status: Phase 0 complete (Z0-001–Z0-009); P1 in progress — Z0-010–Z0-016 done; Z0-017+ pending
 
 ## 1. What z0 is
 
@@ -10,12 +10,12 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 
 ## 2. Current repository state
 
-- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — v1 schema per ADR-0004), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-compat` (compat fixture harness — fixtures report `unsupported` until runtimes exist), `z0-bench` (benchmark harness — cold/warm modes, repetitions, correctness checks, JSON results per `docs/BENCH.md`), `z0-net` (registry HTTP transport — reqwest+rustls, retry/backoff, proxy, credential-safe errors per `docs/NET.md`), `z0-cache` (content-addressed blob store — sha256/384/512 digests incl. SRI form, verified atomic writes, cross-process per-key file locks per `docs/CACHE.md`), `z0-archive` (safe tar/zip extraction — traversal/symlink/hardlink/type guards per `docs/ARCHIVE.md`), `z0-npm` (npm packuments + semver ranges + spec resolution per `docs/NPM.md`), `z0-python` (PEP 440/508 via pep440_rs/pep508_rs, wheel tags, PyPI JSON model per `docs/PYTHON.md`), `z0-cli`.
+- Workspace crates: `z0-core` (errors, diagnostics, JSON output, redaction), `z0-config` (layered `z0.toml` discovery/validation — v1 schema per ADR-0004), `z0-workspace` (`package.json`/`pyproject.toml` root discovery + npm workspaces expansion), `z0-compat` (compat fixture harness — fixtures report `unsupported` until runtimes exist), `z0-bench` (benchmark harness — cold/warm modes, repetitions, correctness checks, JSON results per `docs/BENCH.md`), `z0-net` (registry HTTP transport — reqwest+rustls, retry/backoff, proxy, credential-safe errors per `docs/NET.md`), `z0-cache` (content-addressed blob store — sha256/384/512 digests incl. SRI form, verified atomic writes, cross-process per-key file locks per `docs/CACHE.md`), `z0-archive` (safe tar/zip extraction — traversal/symlink/hardlink/type guards per `docs/ARCHIVE.md`), `z0-npm` (npm packuments + semver ranges + spec resolution per `docs/NPM.md`), `z0-python` (PEP 440/508 via pep440_rs/pep508_rs, wheel tags, PyPI JSON model per `docs/PYTHON.md`), `z0-lockfile` (`z0.lock` envelope — schema_version gating, deterministic TOML, migration machinery, atomic writes per `docs/LOCKFILE.md`/ADR-0006), `z0-cli`.
 - CLI: `help`, `version`, and `doctor` implemented with the documented contract in `docs/CLI.md` — global flags (`--json`, `--help`/`-h`, `--version`/`-V`), stable exit codes via `z0_core::error::ErrorCode`, versioned JSON envelopes via `z0_core::output`, structured diagnostics/tracing via `z0_core::diagnostics` (human + JSON rendering, secrets redacted via `z0_core::redact`). `doctor` reports discovered config layers and project/workspace discovery (`project_root`, `workspace_members`, `project_error`).
 - Architecture/product documentation and ADRs are present.
 - Agent instructions, skills, agents, and prompts are present.
 - CI baseline runs fmt, clippy, tests, and build on Linux/macOS/Windows (stable) plus an MSRV 1.85.0 test+build job.
-- Resolver prototypes exist (`z0-npm`: npm semver/packuments; `z0-python`: PEP 440/508 + wheel tags + PyPI model — both direct-deps/metadata only). No runtime engine, lockfile implementation, compiler, bundler, Python manager, JS runtime, or standalone packager has been implemented yet.
+- Resolver prototypes exist (`z0-npm`: npm semver/packuments; `z0-python`: PEP 440/508 + wheel tags + PyPI model — both direct-deps/metadata only). `z0-lockfile` defines the `z0.lock` format but nothing writes it yet — resolver→lockfile wiring is pending. No runtime engine, compiler, bundler, Python manager, JS runtime, or standalone packager has been implemented yet.
 - Benchmark harness exists (`z0-bench`, `fixtures/bench/`); only smoke fixtures measured so far — no real workload baselines yet.
 - No compatibility claims should be inferred from the planned architecture.
 
@@ -35,6 +35,7 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 | Package ecosystem | npm-compatible and PyPI-compatible | Product requirement |
 | Manifest strategy | Keep `package.json` and `pyproject.toml` first-class | Product requirement |
 | Cache | Shared content-addressed storage | Product requirement |
+| Lockfile | Single `z0.lock` TOML, per-ecosystem sections, versioned + migrated (ADR-0006) | Decided |
 | OS targets | macOS, Linux, Windows | Target platforms |
 | Architecture targets | x86_64 and ARM64, gated by dependency support | Target architectures |
 
@@ -62,7 +63,7 @@ z0 is a Rust-powered all-in-one developer toolchain intended to support JavaScri
 2. Minimum supported macOS, Linux, and Windows versions.
 3. Exact V8 embedding route and build/distribution strategy — narrowed by ADR-0005 (v8 vs deno_core spike; Windows x64 only).
 4. Node compatibility target and first supported builtin modules.
-5. Lockfile format strategy: native lockfile(s), import/export, and reproducibility semantics.
+5. ~~Lockfile format strategy~~ — resolved by ADR-0006: single `z0.lock` TOML, per-ecosystem sections, integer schema_version + migration chain; package-lock.json/uv.lock interop remains a converter task.
 6. Registry/authentication and lifecycle-script policy.
 7. Global cache quota, eviction, and cross-process lock design.
 8. Plugin API stability and process isolation.
