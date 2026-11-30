@@ -10,6 +10,7 @@ members = [
     "crates/z0-cache",
     "crates/z0-archive",
     "crates/z0-npm",
+    "crates/z0-python",
     "crates/z0-cli",
 ]
 default-members = ["crates/z0-cli"]
