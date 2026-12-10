@@ -1,0 +1,58 @@
+name: Feature request
+about: Propose a user-facing z0 capability or workflow
+labels: [enhancement]
+title: ""
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the user problem and expected z0 behavior. Keep ecosystem-specific semantics separate for JS/TypeScript and Python.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What capability should z0 provide?
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation and user outcome
+      description: Who needs this capability and what problem does it solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Include CLI behavior, examples, and relevant compatibility boundaries.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Give observable, testable outcomes.
+      placeholder: |
+        - [ ] Behavior is implemented
+        - [ ] Tests cover success and failure cases
+        - [ ] Relevant docs/backlog evidence is updated
+    validations:
+      required: true
+
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: Compatibility and security impact
+      description: Record intentional deviations, permissions, package semantics, and support tiers.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+

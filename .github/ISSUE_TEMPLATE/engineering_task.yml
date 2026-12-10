@@ -1,0 +1,55 @@
+name: Engineering task
+about: Track a scoped implementation or backlog task
+labels: [task]
+title: ""
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for planned engineering work. Reference the matching TODO/Z0 ID when applicable.
+
+  - type: input
+    id: todo
+    attributes:
+      label: TODO / backlog ID
+      description: For example, Z0-017
+      placeholder: Z0-000
+
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: State the intended implementation and its boundary.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes, tests, and evidence required for completion.
+      placeholder: |
+        - [ ] Implementation is complete
+        - [ ] Focused tests pass
+        - [ ] Docs/backlog evidence is updated
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and dependencies
+      description: List affected crates, interfaces, dependencies, or follow-up tasks.
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation plan
+      description: Include commands, fixtures, platforms, and benchmark needs when relevant.
+
+  - type: textarea
+    id: risks
+    attributes:
+      label: Compatibility, security, and performance risks
+

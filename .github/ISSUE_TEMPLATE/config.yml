@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: z0 documentation
+    url: https://github.com/rs-sdk/z0
+    about: Review project documentation and current specifications before filing an issue.
